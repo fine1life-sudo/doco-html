@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>DoCo（歩き取り目録）HTML版</title>
+<title>DoCo（歩き取り目録）HTML版 v1.1</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif; background:#FAFAFA; color:#111; }
@@ -139,7 +139,7 @@ function play1Up() {
 function showHome() {
   stopScan();
   const today = todayKey();
-  let h = "<h1>DoCo（歩き取り目録）</h1>";
+  let h = "<h1>DoCo（歩き取り目録） <small>v1.1</small></h1>";
   h += '<div class="rules">📋 ルール\n' + esc(state.rules || "（まだ書かれていません。下の「管理」から書けます）") + "</div>";
   for (const area of state.areas) {
     const cnt = countOf(area.id, today);
@@ -442,7 +442,18 @@ function renderHits(hinban, buban) {
 function showTransferPicker() {
   stopScan();
   let h = '<div class="hdr"><h2>QRで渡す</h2><button id="btn-home">← ホーム</button></div>';
-  h += "<p>渡したいエリアを選んでください。タブレット側は「スマホから取り込む」を開いて、表示されるQRを順にかざします。</p>";
+  h += "<p>タブレット側は「スマホから取り込む」を開いて、表示されるQRを順にかざします。</p>";
+  const today = todayKey();
+  let todayCnt = 0, todaySheets = 0;
+  for (const area of state.areas) {
+    const c = countOf(area.id, today);
+    todayCnt += c; todaySheets += Math.ceil(c / CHUNK_SIZE);
+  }
+  if (todayCnt) {
+    h += '<button class="area-btn" id="btn-all">📤 今日の全エリアを丸ごと渡す<small>' +
+      monthDay(today) + "・" + todayCnt + "件・QR " + todaySheets + "枚</small></button>";
+  }
+  h += "<p>エリアごとに渡す場合はこちら。</p>";
   let any = false;
   for (const area of state.areas) {
     const date = latestDateForArea(area.id);
@@ -457,6 +468,8 @@ function showTransferPicker() {
   if (!any) h += "<p>渡せるデータがありません。先にスキャンしてください。</p>";
   app.innerHTML = h;
   document.getElementById("btn-home").onclick = showHome;
+  const btnAll = document.getElementById("btn-all");
+  if (btnAll) btnAll.onclick = () => showTransferAll(today);
   app.querySelectorAll("[data-area]").forEach(b=>b.onclick=()=>{
     const area = state.areas.find(a=>a.id===Number(b.dataset.area));
     showTransferChunks(area, b.dataset.date);
@@ -501,6 +514,56 @@ async function showTransferChunks(area, date) {
     document.getElementById("btn-next").textContent = index >= total-1 ? "最初へ戻る" : "次へ →";
   };
   const advance = () => { index = index >= total-1 ? 0 : index+1; render(); };
+  document.getElementById("btn-home").onclick = () => { clearInterval(autoTimer); showHome(); };
+  document.getElementById("btn-picker").onclick = () => { clearInterval(autoTimer); showTransferPicker(); };
+  document.getElementById("btn-prev").onclick = () => { if (index>0) { index--; render(); } };
+  document.getElementById("btn-next").onclick = advance;
+  document.getElementById("qr-box").onclick = advance;
+  document.getElementById("auto").onchange = (ev) => {
+    clearInterval(autoTimer);
+    if (ev.target.checked) autoTimer = setInterval(advance, 3000);
+  };
+  render();
+}
+
+
+async function showTransferAll(date) {
+  const items = []; // {payload, label}
+  let totalCnt = 0;
+  for (const area of state.areas) {
+    const entries = entriesOf(area.id, date);
+    if (!entries.length) continue;
+    totalCnt += entries.length;
+    const total = Math.ceil(entries.length / CHUNK_SIZE);
+    for (let i=0;i<total;i++) {
+      items.push({
+        payload: await encodeChunk(date, area.name, i+1, total,
+          entries.slice(i*CHUNK_SIZE, (i+1)*CHUNK_SIZE)),
+        label: area.name + " " + (i+1) + "/" + total
+      });
+    }
+  }
+  if (!items.length) { showTransferPicker(); return; }
+  let index = 0, autoTimer = null;
+  app.innerHTML =
+    '<div class="hdr"><h2>今日の全エリア（'+monthDay(date)+"・"+totalCnt+'件）</h2><button id="btn-home">← ホーム</button></div>' +
+    '<div class="page-label" id="page-label"></div>' +
+    '<div id="qr-box"></div>' +
+    "<p style='text-align:center'>タブレットで読み取れたら「次へ」。QRをタップしても進みます。</p>" +
+    '<div class="row"><button id="btn-prev">← 前へ</button><button id="btn-next">次へ →</button></div>' +
+    '<label style="font-size:16px"><input type="checkbox" id="auto"> 自動送り（3秒ごと）</label>' +
+    '<button class="big-btn" id="btn-picker">エリア選択へ戻る</button>';
+  const render = () => {
+    document.getElementById("page-label").textContent =
+      (index+1) + " / " + items.length + " 枚目（" + items[index].label + "）";
+    const qr = qrcode(0, "L");
+    qr.addData(items[index].payload, "Byte");
+    qr.make();
+    document.getElementById("qr-box").innerHTML = qr.createSvgTag({cellSize:4, margin:8, scalable:true});
+    document.getElementById("btn-prev").disabled = index === 0;
+    document.getElementById("btn-next").textContent = index >= items.length-1 ? "最初へ戻る" : "次へ →";
+  };
+  const advance = () => { index = index >= items.length-1 ? 0 : index+1; render(); };
   document.getElementById("btn-home").onclick = () => { clearInterval(autoTimer); showHome(); };
   document.getElementById("btn-picker").onclick = () => { clearInterval(autoTimer); showTransferPicker(); };
   document.getElementById("btn-prev").onclick = () => { if (index>0) { index--; render(); } };
