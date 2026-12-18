@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>DoCo（歩き取り目録）HTML版 v1.1</title>
+<title>DoCo（歩き取り目録）HTML版 v1.2</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif; background:#FAFAFA; color:#111; }
@@ -122,7 +122,7 @@ function playCoin() {
   try {
     audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
     const t = audioCtx.currentTime;
-    tone(987.77, t, 0.09); tone(1318.51, t+0.09, 0.38);
+    tone(1975.53, t, 0.09); tone(2637.02, t+0.09, 0.38);
   } catch(e) {}
   if (navigator.vibrate) navigator.vibrate(120);
 }
@@ -139,7 +139,7 @@ function play1Up() {
 function showHome() {
   stopScan();
   const today = todayKey();
-  let h = "<h1>DoCo（歩き取り目録） <small>v1.1</small></h1>";
+  let h = "<h1>DoCo（歩き取り目録） <small>v1.2</small></h1>";
   h += '<div class="rules">📋 ルール\n' + esc(state.rules || "（まだ書かれていません。下の「管理」から書けます）") + "</div>";
   for (const area of state.areas) {
     const cnt = countOf(area.id, today);
