@@ -3,49 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>DoCo（歩き取り目録）HTML版 v1.2</title>
+<title>DoCo（歩き取り目録）HTML版 v1.3</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin:0; font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif; background:#FAFAFA; color:#111; }
+  body { margin:0; font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif; background:#26282E; color:#F5F5F7; }
   #app { max-width:640px; margin:0 auto; padding:14px; }
   h1 { font-size:24px; margin:4px 0 10px; }
   h2 { font-size:20px; margin:4px 0 8px; }
-  .rules { background:#FFF8E1; padding:10px 12px; border-radius:6px; font-size:15px; white-space:pre-wrap; margin-bottom:10px; }
+  .rules { background:#34373E; color:#F5F5F7; padding:10px 12px; border-radius:6px; font-size:15px; white-space:pre-wrap; margin-bottom:10px; }
   .area-btn { display:block; width:100%; padding:16px 10px; margin:6px 0; font-size:21px; font-weight:bold;
-    background:#E0E0E0; border:1px solid #BDBDBD; border-radius:8px; cursor:pointer; }
-  .area-btn small { display:block; font-size:14px; font-weight:normal; color:#555; margin-top:3px; }
+    background:#34373E; color:#F5F5F7; border:1px solid #4A4E58; border-radius:8px; cursor:pointer; }
+  .area-btn small { display:block; font-size:14px; font-weight:normal; color:#AAAFB9; margin-top:3px; }
   .big-btn { display:block; width:100%; padding:14px 10px; margin:8px 0; font-size:18px; font-weight:bold;
-    border-radius:8px; border:1px solid #BDBDBD; cursor:pointer; background:#fff; }
-  .green { background:#C8E6C9; color:#1B5E20; }
-  .blue { background:#BBDEFB; color:#0D47A1; }
-  .quiet { text-align:center; color:#607D8B; text-decoration:underline; padding:14px; font-size:15px; cursor:pointer; }
+    border-radius:8px; border:1px solid #4A4E58; cursor:pointer; background:#34373E; color:#F5F5F7; }
+  .green { background:#1E5C34; color:#D8F5DF; }
+  .blue { background:#007AFF; color:#FFFFFF; border-color:#007AFF; }
+  .quiet { text-align:center; color:#AAAFB9; text-decoration:underline; padding:14px; font-size:15px; cursor:pointer; }
   .hdr { display:flex; justify-content:space-between; align-items:center; }
   .hdr button { font-size:14px; padding:8px 12px; }
   .count { font-size:38px; font-weight:bold; margin:2px 0; }
-  .last { background:#E8F5E9; color:#1B5E20; font-weight:bold; font-size:16px; padding:8px 10px; border-radius:6px; margin-bottom:8px; min-height:40px; }
-  .last.flash { background:#A5D6A7; }
+  .last { background:#1E5C34; color:#D8F5DF; font-weight:bold; font-size:16px; padding:8px 10px; border-radius:6px; margin-bottom:8px; min-height:40px; }
+  .last.flash { background:#34C759; color:#FFFFFF; }
   .cam-wrap { position:relative; background:#263238; border-radius:8px; overflow:hidden; aspect-ratio:3/4; }
   .cam-wrap video, .cam-wrap canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
   .row { display:flex; gap:8px; margin:8px 0; }
-  .row button { flex:1; padding:13px 6px; font-size:16px; font-weight:bold; border-radius:8px; border:1px solid #BDBDBD; background:#fff; cursor:pointer; }
+  .row button { flex:1; padding:13px 6px; font-size:16px; font-weight:bold; border-radius:8px; border:1px solid #4A4E58; background:#34373E; color:#F5F5F7; cursor:pointer; }
   .pause-overlay { position:absolute; inset:0; background:#263238; color:#fff; display:none;
     flex-direction:column; align-items:center; justify-content:center; text-align:center; z-index:5; }
   .diag { font-size:12px; color:#888; margin-top:10px; word-break:break-all; }
   .search-flex { display:flex; gap:10px; align-items:flex-start; }
   .list { flex:1; min-width:0; }
   .list button { display:block; width:100%; text-align:left; padding:13px 10px; margin:5px 0; font-size:18px;
-    background:#fff; border:1px solid #DDD; border-radius:8px; cursor:pointer; }
-  .list button small { color:#777; font-size:13px; }
+    background:#34373E; color:#F5F5F7; border:1px solid #4A4E58; border-radius:8px; cursor:pointer; }
+  .list button small { color:#AAAFB9; font-size:13px; }
   .tenkey { width:196px; flex:none; }
-  .tenkey .disp { font-size:22px; font-weight:bold; text-align:center; padding:8px 4px; background:#ECEFF1; border-radius:6px; margin-bottom:8px; min-height:44px; }
+  .tenkey .disp { font-size:22px; font-weight:bold; text-align:center; padding:8px 4px; background:#34373E; color:#F5F5F7; border-radius:6px; margin-bottom:8px; min-height:44px; }
   .tenkey .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; }
-  .tenkey .grid button { padding:17px 0; font-size:21px; font-weight:bold; border-radius:8px; border:1px solid #BDBDBD; background:#fff; cursor:pointer; }
-  .tenkey .grid button:active { background:#C8E6C9; }
-  .hit { background:#fff; border:1px solid #DDD; border-radius:8px; padding:12px; margin:6px 0; font-size:17px; cursor:pointer; }
+  .tenkey .grid button { padding:17px 0; font-size:21px; font-weight:bold; border-radius:8px; border:1px solid #4A4E58; background:#34373E; color:#F5F5F7; cursor:pointer; }
+  .tenkey .grid button:active { background:#007AFF; }
+  .hit { background:#34373E; color:#F5F5F7; border:1px solid #4A4E58; border-radius:8px; padding:12px; margin:6px 0; font-size:17px; cursor:pointer; }
   #qr-box { background:#fff; padding:10px; text-align:center; }
   #qr-box svg { width:100%; height:auto; max-width:520px; }
   .page-label { font-size:22px; font-weight:bold; text-align:center; margin:8px 0; }
-  input[type=text], textarea { width:100%; font-size:16px; padding:10px; border:1px solid #BDBDBD; border-radius:6px; }
+  input[type=text], textarea { width:100%; font-size:16px; padding:10px; border:1px solid #4A4E58; border-radius:6px; background:#34373E; color:#F5F5F7; }
 </style>
 </head>
 <body>
@@ -81,8 +81,8 @@ function load() {
     if (s && s.areas) return s;
   } catch (e) {}
   return {
-    areas: ["南側","中央","中央2列目","北側"].map((name,i)=>({id:i+1,name})),
-    nextAreaId: 5, entries: [], closed: {}, rules: ""
+    areas: ["NC"].map((name,i)=>({id:i+1,name})),
+    nextAreaId: 2, entries: [], closed: {}, rules: ""
   };
 }
 function save() { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
@@ -139,8 +139,8 @@ function play1Up() {
 function showHome() {
   stopScan();
   const today = todayKey();
-  let h = "<h1>DoCo（歩き取り目録） <small>v1.2</small></h1>";
-  h += '<div class="rules">📋 ルール\n' + esc(state.rules || "（まだ書かれていません。下の「管理」から書けます）") + "</div>";
+  let h = "<h1>DoCo（歩き取り目録） <small>v1.3</small></h1>";
+  if (state.rules && state.rules.trim()) h += '<div class="rules">📋 ルール\n' + esc(state.rules) + "</div>";
   for (const area of state.areas) {
     const cnt = countOf(area.id, today);
     let status;
